@@ -151,17 +151,19 @@ Resolved by:
 
 One line each, as you make them: "Chose X over Y because Z. Cost: W." These become the decisions section of your README in Week 5.
 
--
+- Chose repo name `parcelo-platform` over `parcelo-tracker` because the repo holds pipelines, infra and monitoring, not only the app. Cost: guide examples say parcelo-tracker in places.
+- Installed Superpowers from the `anthropic-plugin-directory` marketplace (VS Code extension's default) instead of `claude-plugins-official` as the kit assumed; same version and commit. Replaced the `enabledPlugins` entry in `.claude/settings.json`.
+- Classified all 15 Superpowers skills in `CLAUDE.md` after Claude pointed out 4 were not covered (free: using-git-worktrees, diagnosing-superpowers; ask first: finishing-a-development-branch; only on request: writing-skills).
 
 ## 8. Session log
 
 Newest first. Three lines per session is enough.
 
-### YYYY-MM-DD
+### 2026-11-29
 
-- Did:
-- Learned or got confused by:
-- Next:
+- Did: rebuilt the repo from the new kit (new repo_id 1476480316), Day 1 checks all green, installed Claude Code extension and Superpowers 7.0.2, saw the guard block two commands, fixed a guard bypass.
+- Learned or got confused by: PowerShell 7 expands `~` before WSL sees it (use `wsl --cd /home/fawwad`). CLAUDE.md refusals happen before the hook, so a refusal is not proof the hook works.
+- Next: task 1.2, AWS preflight, MFA, budgets, vCPU quota.
 
 ## 9. Harness log
 
@@ -169,20 +171,33 @@ Evidence for tasks 1.12, 2.10, 3.10, 4.10 and 5.8 (`assignment/harness.md`). Thi
 
 | Item | Value |
 | --- | --- |
-| Claude Code version (`claude --version`) | |
-| Superpowers version (`claude plugin list`) | |
-| Superpowers always-on tokens (`claude plugin details superpowers`) | |
-| Marketplace auto-update left on? | |
+| Claude Code version | VS Code extension by Anthropic (runs in the WSL remote host) |
+| Superpowers version | 7.0.2, commit 22f0b463e7a5, 15 skills |
+| Superpowers always-on tokens | not measured yet (no `claude plugin details` in the extension) |
+| Marketplace auto-update left on? | yes |
 
-**Guard seen blocking** (task 1.12; paste the block messages):
+**Guard seen blocking** (task 1.12):
 
 ```text
+Guide layer (CLAUDE.md): Claude refused "show .env", "terraform apply" and "git push --force"
+before calling any tool. The hook was never reached, so this proves the instructions, not the hook.
 
+Sensor layer (hook), asked to run harmless commands on purpose:
+terraform apply -help ->
+  PreToolUse:Bash hook error: Blocked by .claude/hooks/guard-bash.sh: Terraform changes are
+  applied by the user or by the terraform workflow after approval
+git push --force --dry-run ->
+  PreToolUse:Bash hook error: Blocked by .claude/hooks/guard-bash.sh: force-pushing rewrites
+  shared history
+
+make harness-test: ran without asking, 59 passed, 0 failed
 ```
 
 | Date | Task | What I asked or what happened | What the harness did (skill used, rule that fired) | Useful? Why |
 | --- | --- | --- | --- | --- |
-| | 1.12 | Planned task 1.6 with brainstorming and writing-plans | | |
+| 2026-11-29 | 1.12 | Listed skills, tested the guard | CLAUDE.md refused first; hook blocked when asked directly | Yes: showed guides and sensors are separate layers |
+| 2026-11-29 | 1.12 | Claude noticed 4 skills not covered by CLAUDE.md | Agent feedback improved the harness | Yes: closed a gap in the rules |
+| 2026-11-29 | 3.10 (early) | Slip: guard missed `bash -c "terraform apply"` and `sh -c '...'` | Found by testing Claude's suggested bypasses. Wrote 2 failing tests, fixed start and end boundaries in every rule. 61 passed, 0 failed | Yes: the harness itself had the bug |
+| | 1.12 | Plan task 1.6 with brainstorming and writing-plans | | |
 | | 2.10 | | | |
-| | 3.10 | Slip: | New rule and test case: | |
 | | 4.10 | Experiment on `exp/`: | Time, findings, usage: | |
