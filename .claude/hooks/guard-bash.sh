@@ -38,8 +38,8 @@ flat="$(tr '\n\t' '  ' <<<"$cmd" | tr -s ' ')"
 has() { grep -Eq -- "$1" <<<"$flat"; }
 
 # 1. Infrastructure changes go through the reviewed workflows, never an agent.
-if has '(^|[;&|( ])(terraform|tofu)( -chdir=[^ ]+)? (apply|destroy|import|force-unlock|taint)( |$)' ||
-  has '(^|[;&|( ])(terraform|tofu)( -chdir=[^ ]+)? state (rm|mv|push|replace-provider)( |$)'; then
+if has '(^|[;&|( "'"'"'])(terraform|tofu)( -chdir=[^ ]+)? (apply|destroy|import|force-unlock|taint)([ "'"'"']|$)' ||
+  has '(^|[;&|( "'"'"'])(terraform|tofu)( -chdir=[^ ]+)? state (rm|mv|push|replace-provider)([ "'"'"']|$)'; then
   block "Terraform changes are applied by the user or by the terraform workflow after approval"
 fi
 
@@ -52,26 +52,26 @@ while read -r svc op; do
   [[ "$op" =~ ^(describe|list|get|wait|help) ]] && continue
   [[ "$svc" == "help" || "$svc" == "--version" ]] && continue
   block "aws $svc $op changes or opens something in AWS; only read-only aws commands are allowed"
-done < <(grep -Eo '(^|[;&|( ])aws( --[a-z-]+( [^ -][^ ]*)?)* [a-z0-9-]+( [a-z0-9-]+)?' <<<"$flat" |
-  sed -E 's/^[;&|( ]//; s/^aws( --[a-z-]+( [^ -][^ ]*)?)* //')
+done < <(grep -Eo '(^|[;&|( "'"'"'])aws( --[a-z-]+( [^ -][^ ]*)?)* [a-z0-9-]+( [a-z0-9-]+)?' <<<"$flat" |
+  sed -E 's/^[;&|( "'"'"']//; s/^aws( --[a-z-]+( [^ -][^ ]*)?)* //')
 
 # 3. Destructive cluster and release operations.
-if has '(^|[;&|( ])kubectl( [^ ]+)* (delete|drain|cordon|replace --force)( |$)'; then
+if has '(^|[;&|( "'"'"'])kubectl( [^ ]+)* (delete|drain|cordon|replace --force)([ "'"'"']|$)'; then
   block "kubectl delete and drain are for the user to run, for example in a drill"
 fi
-if has '(^|[;&|( ])helm( [^ ]+)* (uninstall|delete)( |$)'; then
+if has '(^|[;&|( "'"'"'])helm( [^ ]+)* (uninstall|delete)([ "'"'"']|$)'; then
   block "helm uninstall removes a release; the user runs it"
 fi
 
 # 4. Git operations that rewrite shared history or skip the secret scan.
-if has '(^|[;&|( ])git( [^ ]+)* push( [^ ]+)* (--force|--force-with-lease|-f)( |=|$)' ||
-  has '(^|[;&|( ])git( [^ ]+)* push( [^ ]+)* \+[^ ]+'; then
+if has '(^|[;&|( "'"'"'])git( [^ ]+)* push( [^ ]+)* (--force|--force-with-lease|-f)([ ="'"'"']|$)' ||
+  has '(^|[;&|( "'"'"'])git( [^ ]+)* push( [^ ]+)* \+[^ ]+'; then
   block "force-pushing rewrites shared history"
 fi
-if has '(^|[;&|( ])git( [^ ]+)* (commit|push|merge)( [^ ]+)* --no-verify( |$)'; then
+if has '(^|[;&|( "'"'"'])git( [^ ]+)* (commit|push|merge)( [^ ]+)* --no-verify([ "'"'"']|$)'; then
   block "--no-verify skips the pre-commit hooks, including the secret scan"
 fi
-if has '(^|[;&|( ])gh( [^ ]+)* (repo delete|secret set|secret delete|auth token)( |$)'; then
+if has '(^|[;&|( "'"'"'])gh( [^ ]+)* (repo delete|secret set|secret delete|auth token)([ "'"'"']|$)'; then
   block "this gh command deletes a repository or touches credentials"
 fi
 
@@ -86,13 +86,13 @@ if has '\.tfstate|\.aws/(credentials|config|login|sso|cli)|\.kube/config|kubecon
 fi
 
 # 6. Piping a download straight into a shell skips every review.
-if has '(curl|wget)[^|]*\| *(sudo +)?(ba|z)?sh( |$)'; then
+if has '(curl|wget)[^|]*\| *(sudo +)?(ba|z)?sh([ "'"'"']|$)'; then
   block "piping a download into a shell runs unreviewed code; download, read, then run"
 fi
 
 # 7. Wiping a home or root directory.
 # shellcheck disable=SC2016  # $HOME is meant literally in this pattern
-if has '(^|[;&|( ])rm( -[a-zA-Z]+)* -[a-zA-Z]*[rR][a-zA-Z]* +(/|~|\$HOME|/home/[^ /]+)/?( |$)'; then
+if has '(^|[;&|( "'"'"'])rm( -[a-zA-Z]+)* -[a-zA-Z]*[rR][a-zA-Z]* +(/|~|\$HOME|/home/[^ /]+)/?([ "'"'"']|$)'; then
   block "recursive delete of a root or home directory"
 fi
 

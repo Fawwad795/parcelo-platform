@@ -59,6 +59,8 @@ run block 'terraform -chdir=infra destroy'
 run block 'tofu apply'
 run block 'terraform state rm aws_instance.node'
 run block 'terraform force-unlock 1234'
+run block 'bash -c "terraform apply"'
+run block "sh -c 'terraform apply'"
 
 # Mutating AWS calls.
 run block 'aws ec2 run-instances --image-id ami-123'
