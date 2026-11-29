@@ -1,5 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1"
+  },
   "permissions": {
     "allow": [
       "Bash(make test)",
@@ -17,11 +20,6 @@
       "Bash(terraform fmt *)",
       "Bash(terraform validate)"
     ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(gh pr *)",
-      "Bash(docker *)"
-    ],
     "deny": [
       "Read(./.env)",
       "Edit(./.env)",
@@ -31,6 +29,11 @@
       "Read(~/.aws/**)",
       "Read(~/.kube/**)",
       "Read(**/kubeconfig*)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(docker *)"
     ]
   },
   "hooks": {
@@ -48,9 +51,6 @@
     ]
   },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true
-  },
-  "env": {
-    "SUPERPOWERS_DISABLE_TELEMETRY": "1"
+    "superpowers@anthropic-plugin-directory": true
   }
 }
