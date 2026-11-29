@@ -9,16 +9,23 @@ Write in it every session. Short and honest beats long and tidy.
 **Repository ids** (from `gh api 'repos/{owner}/{repo}' ...`, Day 1 step 13):
 
 ```text
-owner:
-owner_id:
-repo:
-repo_id:
+owner: Fawwad795
+owner_id: 148066078
+repo: parcelo-platform
+repo_id: 1476480316
+OIDC subject (preview, confirm in Week 3): repo:Fawwad795@148066078/parcelo-platform@1476480316
 ```
-
+  
 **Day 1 checkpoint** (`make test` and `make harness-test` summary lines, and `curl -s localhost:8000/version`):
 
 ```text
-
+Date: 2026-11-29
+make test:             31 passed, 2 skipped (coverage 94.15%, threshold 90%)
+make harness-test:     harness tests: 59 passed, 0 failed
+make smoke:            All smoke checks passed (8 of 8)
+make test-integration: 2 passed, 31 deselected
+/version:              PASTE THE CURL OUTPUT HERE
+First image build:     about 6 minutes, 150 MB build context, empty .dockerignore (to fix in task 1.6)
 ```
 
 **AWS preflight** (output of `scripts/aws-preflight.sh`, task 1.2):
