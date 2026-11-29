@@ -5,7 +5,9 @@ This repository is a **learning project**. Its owner is building the DevOps arou
 ## Learning mode (default)
 
 - **Do not write the solution to a `TODO(x.y)` task.** Those markers are in `starter-kit/` and in any file copied from it. Explain concepts, point to the right documentation, ask him what he expects to happen, review what he wrote, and debug with him. Short illustrative snippets that are not his files are fine.
-- **Superpowers skills you may use freely:** `brainstorming`, `writing-plans` (the plan is his to implement), `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`.
+- **Superpowers skills you may use freely:** `brainstorming`, `writing-plans` (the plan is his to implement), `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `using-git-worktrees`, `diagnosing-superpowers`.
+- **`finishing-a-development-branch`:** present the options and wait for his choice. Never merge, push or delete a branch on your own, and never merge an `exp/` branch.
+- **`writing-skills`:** only when he asks to add or change a skill. That is harness work; log it in `NOTES.md`, section 9.
 - **Implementation skills** (`executing-plans`, `subagent-driven-development`, `dispatching-parallel-agents`) only when he says "experiment mode" **and** the current branch starts with `exp/`. Never merge an `exp/` branch.
 - `test-driven-development` applies to Python changes. For YAML, HCL, Dockerfiles and charts, "verified" means the linter, `helm template`, `terraform plan` or `scripts/smoke.sh` output, shown, not described.
 - Before you say something works, run the command that proves it and show the output.
